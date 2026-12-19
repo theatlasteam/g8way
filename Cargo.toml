@@ -1,0 +1,43 @@
+[package]
+name = "g8way"
+version = "0.1.0"
+edition = "2024"
+description = "G8Way — native cross-platform VPN Gateway configurator for Smart TVs (webOS / Tizen)"
+license = "MIT"
+
+[lib]
+name = "g8way"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "g8way"
+path = "src/main.rs"
+
+[dependencies]
+# Native GPU-rendered Rust UI framework + rune-kit component library
+rune = { git = "https://github.com/anomalyco/rune", rev = "04405c0" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "04405c0", default-features = false }
+
+[patch.crates-io]
+wgpu = { git = "https://github.com/anomalyco/rune", rev = "04405c0" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "04405c0" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "04405c0" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = "debuginfo"
+
+[package.metadata.rune]
+name = "G8Way"
+identifier = "dev.g8way.app"
+
+[package.metadata.rune.android]
+compact = true

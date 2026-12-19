@@ -1,0 +1,10 @@
+[app]
+name = "G8Way"
+identifier = "dev.g8way.app"
+lib_name = "g8way"
+
+[android]
+package = "dev.g8way.app"
+manifest = "android/AndroidManifest.xml"
+abis = ["arm64-v8a", "armeabi-v7a"]
+compact = true
