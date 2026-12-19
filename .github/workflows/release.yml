@@ -1,0 +1,72 @@
+name: Build G8Way (Linux, Windows, macOS, Android)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install runtime libs
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon0 libwayland-client0 libxkbcommon-x11-0
+      - name: Build Linux binary
+        run: cargo build --release --bin g8way
+      - name: Package Linux artifact
+        run: tar -czf g8way-linux-x86_64.tar.gz -C target/release g8way
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g8way-linux-x86_64
+          path: g8way-linux-x86_64.tar.gz
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Windows binary
+        run: cargo build --release --bin g8way
+      - name: Package Windows artifact
+        run: Compress-Archive -Path target/release/g8way.exe -DestinationPath g8way-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g8way-windows-x86_64
+          path: g8way-windows-x86_64.zip
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build macOS binary
+        run: cargo build --release --bin g8way
+      - name: Package macOS artifact
+        run: tar -czf g8way-macos-arm64.tar.gz -C target/release g8way
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g8way-macos-arm64
+          path: g8way-macos-arm64.tar.gz
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install rune-cli
+        run: cargo install --git https://github.com/anomalyco/rune --rev 04405c0 rune-cli
+      - name: Build Android APK
+        run: rune android build --release --abi arm64-v8a,armeabi-v7a --compact
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g8way-android-apk
+          path: target/**/*.apk
